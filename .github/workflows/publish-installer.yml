@@ -1,0 +1,16 @@
+name: Publish FFM installer
+on:
+  push:
+    branches: [publish/windows-0.1.5]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-0.1.5 FFM-Setup.exe --target main --latest --title 'FFM 0.1.5 для Windows' --notes 'Скачайте и откройте FFM-Setup.exe. После установки запускайте FFM с ярлыка на рабочем столе. Новые версии скачиваются в фоне, установка начинается после подтверждения.'
