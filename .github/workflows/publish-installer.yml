@@ -1,0 +1,15 @@
+name: Publish FFM installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-0.1.16 FFM-Setup.exe TRUE-PRO-PACK-2026-27-CALENDAR.ffmpack --target main --latest --title 'FFM 0.1.16' --notes 'Иконки и фон стадиона в меню клуба, крупные кнопки, читаемый календарь и пауза в день матча.'
