@@ -1,0 +1,16 @@
+name: Publish FFM installer and optional catalog
+on:
+  push:
+    branches: [publish/windows-0.1.9]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-0.1.9 FFM-Setup.exe TRUE-PRO-PACK-2026-27.ffmpack --target main --latest --title 'FFM для Windows и TRUE PRO PACK 2026/27' --notes 'Датапак устанавливается отдельно через «Датабазы». Без пака мир полностью вымышленный. В этом выпуске пака есть составы дивизионов и флаги. Официальные клубные и лиговые эмблемы и фотографии игроков пока отсутствуют.'
