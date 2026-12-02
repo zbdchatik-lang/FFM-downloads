@@ -1,0 +1,55 @@
+name: Publish FFM calendar update
+on:
+  push:
+    branches: [publish/windows-0.1.10]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-0.1.10 FFM-Setup.exe TRUE-PRO-PACK-2026-27-CALENDAR.ffmpack --target main --latest --title 'FFM 0.1.10 — календарь и сохранения' --notes 'Обновление клубного меню, календаря, таблицы и сохранений. Для расписания установите отдельно датапак версии 1.1.0. В публичном датапаке отсутствуют клубные и лиговые эмблемы.'
+  test-update:
+    runs-on: windows-latest
+    needs: publish
+    steps:
+      - shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'FFM Update Test'
+          $setupPath = Join-Path $env:RUNNER_TEMP 'FFM-Setup-Previous.exe'
+          Invoke-WebRequest 'https://github.com/zbdchatik-lang/FFM-downloads/releases/download/windows-0.1.9/FFM-Setup.exe' -OutFile $setupPath
+          $setup = Start-Process $setupPath -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="' + $target + '"')) -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Initial installer exit code: $($setup.ExitCode)" }
+          $app = Start-Process (Join-Path $target 'FFM.exe') -PassThru
+          $shell = New-Object -ComObject WScript.Shell
+          $accepted = $false
+          for ($attempt=0; $attempt -lt 90; $attempt++) {
+            if ($app.HasExited) { throw "Old version exited: $($app.ExitCode)" }
+            if ($shell.AppActivate('Обновление FFM')) {
+              $shell.SendKeys('{ENTER}')
+              $accepted = $true
+              break
+            }
+            Start-Sleep -Seconds 1
+          }
+          if (!$accepted -or !$app.WaitForExit(30000)) { throw 'Upgrade could not be accepted' }
+          $versionFile = Join-Path $target '_internal/ffm-build-version.txt'
+          $updated = $null
+          for ($attempt=0; $attempt -lt 90; $attempt++) {
+            if ((Test-Path $versionFile) -and (Get-Content $versionFile) -eq '0.1.10') {
+              $updated = Get-Process FFM -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $app.Id -and $_.MainWindowTitle -eq 'Football Finance Manager' }
+              if ($updated) { break }
+            }
+            Start-Sleep -Seconds 1
+          }
+          if (!$updated) { throw 'Updated FFM did not restart' }
+          Start-Sleep -Seconds 5
+          if ($shell.AppActivate('Обновление FFM')) { throw 'An already installed update was offered again' }
+          Write-Output 'Upgrade and restart passed without a repeat prompt.'
