@@ -1,5 +1,6 @@
 name: Publish FFM calendar update
 on:
+  workflow_dispatch:
   push:
     branches: [publish/windows-0.1.10]
 permissions:
@@ -15,6 +16,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view windows-0.1.10 >/dev/null 2>&1; then exit 0; fi
           gh release create windows-0.1.10 FFM-Setup.exe TRUE-PRO-PACK-2026-27-CALENDAR.ffmpack --target main --latest --title 'FFM 0.1.10 — календарь и сохранения' --notes 'Обновление клубного меню, календаря, таблицы и сохранений. Для расписания установите отдельно датапак версии 1.1.0. В публичном датапаке отсутствуют клубные и лиговые эмблемы.'
   test-update:
     runs-on: windows-latest
