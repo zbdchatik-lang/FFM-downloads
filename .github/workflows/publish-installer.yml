@@ -1,0 +1,54 @@
+name: Publish and test FFM installer
+on:
+  push:
+    branches: [publish/windows-0.1.6]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-0.1.6 FFM-Setup.exe --target main --latest --title 'FFM 0.1.6 для Windows' --notes 'Обновлённое оформление FFM: зелёное поле, плавное боковое меню и полный экран таблицы лиги.'
+  test-update:
+    runs-on: windows-latest
+    needs: publish
+    steps:
+      - shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'FFM Update Test'
+          $setupPath = Join-Path $env:RUNNER_TEMP 'FFM-Setup-Previous.exe'
+          Invoke-WebRequest 'https://github.com/zbdchatik-lang/FFM-downloads/releases/download/windows-0.1.5/FFM-Setup.exe' -OutFile $setupPath
+          $setup = Start-Process $setupPath -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="' + $target + '"')) -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Initial installer exit code: $($setup.ExitCode)" }
+          $versionFile = Join-Path $target 'ffm-version.ini'
+          if (!(Select-String -Path $versionFile -SimpleMatch 'Version=0.1.5')) { throw 'Incorrect initial version' }
+          $app = Start-Process (Join-Path $target 'FFM.exe') -PassThru
+          $shell = New-Object -ComObject WScript.Shell
+          $accepted = $false
+          for ($attempt = 0; $attempt -lt 90; $attempt++) {
+            if ($app.HasExited) { throw "FFM exited before the update prompt: $($app.ExitCode)" }
+            if ($shell.AppActivate('Обновление FFM')) {
+              $shell.SendKeys('{ENTER}')
+              $accepted = $true
+              break
+            }
+            Start-Sleep -Seconds 1
+          }
+          if (!$accepted) { throw 'Update prompt not found' }
+          if (!$app.WaitForExit(30000)) { throw 'Previous version did not exit' }
+          for ($attempt = 0; $attempt -lt 90; $attempt++) {
+            if ((Select-String -Path $versionFile -SimpleMatch 'Version=0.1.6') -and
+                (Get-Process FFM -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $app.Id -and $_.MainWindowTitle -eq 'Football Finance Manager' })) {
+              Write-Output 'FFM updated and restarted successfully.'
+              exit 0
+            }
+            Start-Sleep -Seconds 1
+          }
+          throw 'Updated FFM did not restart'
