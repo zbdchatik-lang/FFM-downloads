@@ -1,0 +1,15 @@
+name: Publish FFM installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-0.1.19 FFM-Setup.exe TRUE-PRO-PACK-2026-27-CALENDAR.ffmpack --target main --latest --title 'FFM — заявка и состав 4-3-3' --notes 'Редактируемая SQLite-база футболистов, состав 4-3-3 и замены перетаскиванием. Личный датапак устанавливается отдельно.'
