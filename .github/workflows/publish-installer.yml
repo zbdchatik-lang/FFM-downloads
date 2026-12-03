@@ -1,0 +1,15 @@
+name: Publish FFM store packs
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create data-packs-v1 TRUE-PRO-PACK-*.ffmpack --target main --latest=false --title 'FFM — бесплатные датапаки' --notes 'Два фанатских пака для магазина FFM. Личные эмблемы в файлы не включены.'
