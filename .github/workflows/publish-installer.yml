@@ -12,4 +12,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.26 FFM-Setup.exe --target main --latest --title 'FFM — мгновенная симуляция матчей' --notes 'День матча, тактика, запас сил и протоколы матчей. Составы реальных клубов устанавливаются отдельным датапаком.'
+          gh release create windows-0.1.28 FFM-Setup.exe --target main --latest --title 'FFM — новый день матча' --notes 'Полноразмерные экраны матча, запас и резерв, обновлённые удаления и ежемесячные автосохранения.'
