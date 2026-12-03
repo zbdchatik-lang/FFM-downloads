@@ -12,4 +12,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.29 FFM-Setup.exe --target main --latest --title 'FFM — портреты игроков' --notes 'Поддержка прозрачных портретов игроков из датапаков в заявке, на поле, на скамейке и в карточках.'
+          gh release create windows-0.1.30 FFM-Setup.exe --target main --latest --title 'FFM — портреты в сохранённых карьерах' --notes 'Загрузка установленных портретов из совместимых датапаков в сохранённых карьерах.'
