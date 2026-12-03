@@ -12,4 +12,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.28 FFM-Setup.exe --target main --latest --title 'FFM — новый день матча' --notes 'Полноразмерные экраны матча, запас и резерв, обновлённые удаления и ежемесячные автосохранения.'
+          gh release create windows-0.1.29 FFM-Setup.exe --target main --latest --title 'FFM — портреты игроков' --notes 'Поддержка прозрачных портретов игроков из датапаков в заявке, на поле, на скамейке и в карточках.'
