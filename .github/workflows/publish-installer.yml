@@ -1,0 +1,16 @@
+name: Publish FFM installer and default pack
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sha256sum --check SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create default-pack-v1 DEFAULT-PACK.ffmpack --target main --latest=false --title 'DEFAULT PACK' --notes 'Вымышленные клубы и календарь без игроков.'
+          gh release create windows-0.1.23 FFM-Setup.exe --target main --latest --title 'FFM — карточки игроков и позиционные рейтинги' --notes 'Карточки по ПКМ, календарь DEFAULT PACK и импорт BIG PRO PACK.'
