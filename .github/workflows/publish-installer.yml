@@ -12,4 +12,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.35 FFM-Setup.exe --target main --latest --title 'FFM — оценки и развитие игроков' --notes 'Матчевые оценки, развитие игроков, таблицы результативности, уточнённые травмы и обновлённый почтовый экран.'
+          gh release create windows-0.1.36 FFM-Setup.exe --target main --latest --title 'FFM — ускоренное развитие молодых игроков' --notes 'Рост молодых футболистов сильнее зависит от игровой практики и оценок за матч.'
