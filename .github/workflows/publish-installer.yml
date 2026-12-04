@@ -12,4 +12,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.32 FFM-Setup.exe --target main --latest --title 'FFM — травмы и медицинские уведомления' --notes 'Травмы, медицинские уведомления, удаление сохранений и эмблема следующего соперника.'
+          gh release create windows-0.1.35 FFM-Setup.exe --target main --latest --title 'FFM — оценки и развитие игроков' --notes 'Матчевые оценки, развитие игроков, таблицы результативности, уточнённые травмы и обновлённый почтовый экран.'
