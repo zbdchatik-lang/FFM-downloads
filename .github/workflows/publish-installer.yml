@@ -12,4 +12,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-0.1.30 FFM-Setup.exe --target main --latest --title 'FFM — портреты в сохранённых карьерах' --notes 'Загрузка установленных портретов из совместимых датапаков в сохранённых карьерах.'
+          gh release create windows-0.1.32 FFM-Setup.exe --target main --latest --title 'FFM — травмы и медицинские уведомления' --notes 'Травмы, медицинские уведомления, удаление сохранений и эмблема следующего соперника.'
