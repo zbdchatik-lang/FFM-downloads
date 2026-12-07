@@ -1,0 +1,17 @@
+name: Publish FFM installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          cat android-apk-parts/part-* > FFM-Android-0.1.38.apk
+          sha256sum --check android-apk-parts/SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-0.1.38 FFM-Android-0.1.38.apk --target main --prerelease --latest=false --title 'FFM Android 0.1.38' --notes 'Пробный подписанный APK. Android 9 или новее, ARM64.'
