@@ -1,0 +1,39 @@
+name: Publish verified Windows installer
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Verified installer version
+        required: true
+      asset_url:
+        description: Temporary GitHub download URL for the verified installer
+        required: true
+      sha256:
+        description: SHA-256 of the verified installer
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      ASSET_URL: ${{ inputs.asset_url }}
+      EXPECTED_SHA: ${{ inputs.sha256 }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and publish the Windows installer
+        shell: bash
+        run: |
+          echo "::add-mask::$ASSET_URL"
+          [[ "$RELEASE_VERSION" =~ ^[1-9][0-9]*\.(0|[1-9]|1[0-2])\.(0|[1-9][0-9]*)$ ]]
+          [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$ASSET_URL" == https://release-assets.githubusercontent.com/* ]]
+          curl --fail --silent --show-error --retry 3 "$ASSET_URL" --output FFM-Setup.exe
+          printf '%s  FFM-Setup.exe\n' "$EXPECTED_SHA" | sha256sum --check
+          gh release create "windows-$RELEASE_VERSION" FFM-Setup.exe \
+            --repo "$GITHUB_REPOSITORY" --target main --latest \
+            --title "FFM $RELEASE_VERSION для Windows" \
+            --notes "Проверенный установщик Windows x64 для Football Finance Manager."
